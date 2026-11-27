@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "credit-audit.fullname" . }}-worker
+  labels:
+    {{- include "credit-audit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      {{- include "credit-audit.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        {{- include "credit-audit.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "credit_audit.workers.runner"]
+          envFrom:
+            - configMapRef:
+                name: {{ include "credit-audit.fullname" . }}-config
+          env:
+            - name: CA_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: database-url
+            - name: CA_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: llm-api-key
+            - name: CA_JUDGE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: judge-api-key
+            - name: CA_EMBEDDING_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: embedding-api-key
+            - name: CA_VLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: vlm-api-key
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          {{- if .Values.persistence.enabled }}
+          volumeMounts:
+            - name: artifacts
+              mountPath: /srv/artifacts
+          {{- end }}
+      {{- if .Values.persistence.enabled }}
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: {{ include "credit-audit.fullname" . }}-artifacts
+      {{- end }}

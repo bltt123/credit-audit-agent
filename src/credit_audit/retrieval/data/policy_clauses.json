@@ -1,0 +1,48 @@
+{
+  "version": "2026.06",
+  "currency": "HKD",
+  "clauses": [
+    {
+      "clause_id": "P-001",
+      "title": "债务收入比上限",
+      "text": "新增分期月供与既有月度债务之和不得超过月收入的 60%。超过 80% 时不得自动放行。DSR 的计算必须使用核实后的月收入，不得使用申请人自报收入。",
+      "tags": ["dsr", "income", "affordability"]
+    },
+    {
+      "clause_id": "P-002",
+      "title": "TU PLS 等级准入",
+      "text": "TU 信用报告 PLS 等级 A 至 F 属于可接受区间；等级 G 必须转人工复核；等级 H 直接拒绝，不得进入自动审批。",
+      "tags": ["tu", "pls", "credit"]
+    },
+    {
+      "clause_id": "P-003",
+      "title": "逾期记录政策",
+      "text": "近 12 个月内逾期次数不超过 2 次可正常审批；3 至 4 次需要人工复核；超过 4 次拒绝。",
+      "tags": ["delinquency", "tu", "credit"]
+    },
+    {
+      "clause_id": "P-004",
+      "title": "收入来源一致性",
+      "text": "申请、雇佣证明与银行流水中的收入差异超过 20% 时，必须以人工复核确认，不得由系统自行选择其中一个数值。",
+      "tags": ["income", "consistency", "review"]
+    },
+    {
+      "clause_id": "P-005",
+      "title": "贷款期限限制",
+      "text": "个人分期贷款最长期限为 84 期。超过 84 期的申请不予受理。",
+      "tags": ["tenor", "product"]
+    },
+    {
+      "clause_id": "P-006",
+      "title": "身份与年龄要求",
+      "text": "申请人年龄必须在 18 至 70 岁之间。HKID 校验位无效的身份证明不得作为有效材料，必须要求重新提交。",
+      "tags": ["identity", "age", "kyc"]
+    },
+    {
+      "clause_id": "P-007",
+      "title": "材料完整性",
+      "text": "身份证明、雇佣或收入证明、银行流水与 TU 信用报告为必备材料。缺失任一项时只能发出补件通知，不得给出授信结论。",
+      "tags": ["documents", "completeness", "kyc"]
+    }
+  ]
+}

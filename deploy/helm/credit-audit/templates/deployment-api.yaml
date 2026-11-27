@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "credit-audit.fullname" . }}-api
+  labels:
+    {{- include "credit-audit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.api.replicas }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "credit-audit.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        {{- include "credit-audit.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: api
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["uvicorn", "credit_audit.api.app:app", "--host", "0.0.0.0", "--port", "8080"]
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: {{ include "credit-audit.fullname" . }}-config
+          env:
+            - name: CA_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: database-url
+            - name: CA_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: llm-api-key
+            - name: CA_JUDGE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: judge-api-key
+            - name: CA_EMBEDDING_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: embedding-api-key
+            - name: CA_VLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "credit-audit.secretName" . }}
+                  key: vlm-api-key
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          {{- if .Values.persistence.enabled }}
+          volumeMounts:
+            - name: artifacts
+              mountPath: /srv/artifacts
+          {{- end }}
+      {{- if .Values.persistence.enabled }}
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim:
+            claimName: {{ include "credit-audit.fullname" . }}-artifacts
+      {{- end }}

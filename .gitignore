@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Local state
+.env
+artifacts/
+*.db
+*.sqlite3
+
+# Generated corpus (regenerate with `make synth`)
+assets/synthetic/
+!assets/synthetic/.gitkeep
+.DS_Store
+Thumbs.db
+
+# Keep directory markers
+!assets/synthetic/.gitkeep
+!evals/reports/.gitkeep
+!migrations/versions/.gitkeep
+!src/credit_audit/prompts/versions/.gitkeep

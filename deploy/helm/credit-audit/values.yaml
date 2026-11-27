@@ -1,0 +1,101 @@
+# Default values for the credit-audit Helm chart.
+# Secrets are intentionally left blank: pass them with --set, a values override
+# file you keep out of git, or (recommended) an existing Kubernetes Secret.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: credit-audit-agent
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+api:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+worker:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+# Non-secret application configuration (rendered into a ConfigMap).
+config:
+  CA_ENGINE: langgraph
+  CA_LLM_PROVIDER: mock
+  CA_LLM_MODEL: gpt-4o-mini
+  CA_LLM_BASE_URL: https://api.openai.com/v1
+  CA_JUDGE_PROVIDER: mock
+  CA_JUDGE_MODEL: claude-sonnet-4-5
+  CA_JUDGE_BASE_URL: https://api.anthropic.com
+  CA_CONFIDENCE_THRESHOLD: "0.75"
+  CA_EMBEDDING_PROVIDER: "off"
+  CA_EMBEDDING_MODEL: text-embedding-3-small
+  CA_EMBEDDING_DIM: "256"
+  CA_EMBEDDING_ALPHA: "0.5"
+  CA_VLM_PROVIDER: "off"
+  CA_VLM_MODEL: gpt-4o-mini
+  CA_ARTIFACTS_DIR: /srv/artifacts
+
+# Secret material. If existingSecret is set, it is used and these are ignored.
+# The referenced Secret must contain keys: database-url, llm-api-key,
+# judge-api-key, embedding-api-key, vlm-api-key.
+secrets:
+  existingSecret: ""
+  databaseUrl: ""  # empty -> derived from the bundled postgres (postgres.enabled)
+  llmApiKey: ""
+  judgeApiKey: ""
+  embeddingApiKey: ""
+  vlmApiKey: ""
+
+# Artifacts volume (traces, sqlite db, eval outputs). Use a RWX class or an
+# object store when scaling the worker beyond one replica.
+persistence:
+  enabled: true
+  size: 5Gi
+  storageClass: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  host: credit-audit.local
+  annotations: {}
+  tls: []
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+# Bundle a Postgres for dev/demo. In production set this to false and point
+# secrets.databaseUrl at a managed database.
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  user: credit
+  password: credit
+  database: creditaudit
+  storage: 5Gi
+
+# Run `alembic upgrade head` as a post-install/post-upgrade hook Job.
+migrate:
+  enabled: true
+  backoffLimit: 3

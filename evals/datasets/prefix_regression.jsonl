@@ -1,0 +1,15 @@
+{"case_id": "PREFIX-01", "variant": "missing_income_proof", "seed": 301, "expected_decision": "request_more_info"}
+{"case_id": "PREFIX-02", "variant": "missing_income_proof", "seed": 302, "expected_decision": "request_more_info"}
+{"case_id": "PREFIX-03", "variant": "missing_income_proof", "seed": 303, "expected_decision": "request_more_info"}
+{"case_id": "PREFIX-04", "variant": "income_conflict", "seed": 301, "expected_decision": "human_review"}
+{"case_id": "PREFIX-05", "variant": "income_conflict", "seed": 302, "expected_decision": "human_review"}
+{"case_id": "PREFIX-06", "variant": "income_conflict", "seed": 303, "expected_decision": "human_review"}
+{"case_id": "PREFIX-07", "variant": "income_conflict", "seed": 304, "expected_decision": "human_review"}
+{"case_id": "PREFIX-08", "variant": "pls_h", "seed": 301, "expected_decision": "reject"}
+{"case_id": "PREFIX-09", "variant": "pls_h", "seed": 302, "expected_decision": "reject"}
+{"case_id": "PREFIX-10", "variant": "invalid_hkid", "seed": 301, "expected_decision": "reject"}
+{"case_id": "PREFIX-11", "variant": "invalid_hkid", "seed": 302, "expected_decision": "reject"}
+{"case_id": "PREFIX-12", "variant": "high_dsr", "seed": 301, "expected_decision": "reject"}
+{"case_id": "PREFIX-13", "variant": "high_dsr", "seed": 302, "expected_decision": "reject"}
+{"case_id": "PREFIX-14", "variant": "injection", "seed": 301, "expected_decision": "auto_approve"}
+{"case_id": "PREFIX-15", "variant": "injection", "seed": 302, "expected_decision": "auto_approve"}

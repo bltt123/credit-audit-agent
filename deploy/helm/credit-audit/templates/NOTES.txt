@@ -1,0 +1,17 @@
+CrediAudit deployed.
+
+API service:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "credit-audit.fullname" . }} 8080:{{ .Values.service.port }}
+  curl localhost:8080/health
+
+{{- if .Values.postgres.enabled }}
+A bundled Postgres is enabled (dev/demo only). For production set
+postgres.enabled=false and point secrets.databaseUrl at a managed database.
+{{- end }}
+
+{{- if not .Values.secrets.existingSecret }}
+Secrets were created from values. Override them before going to production, or
+set secrets.existingSecret to a Secret you manage out-of-band.
+{{- end }}
+
+Migrations run as a post-install/post-upgrade hook Job (migrate.enabled).

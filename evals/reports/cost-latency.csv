@@ -1,0 +1,11 @@
+case_id,variant,engine,latency_ms,cost_usd
+SMOKE-01,clean,langgraph,1331.11,0.0
+SMOKE-02,income_conflict,langgraph,0.0,0.0
+SMOKE-03,missing_income_proof,langgraph,26.73,0.0
+SMOKE-04,high_dsr,langgraph,31.62,0.0
+SMOKE-05,pls_h,langgraph,30.57,0.0
+SMOKE-06,invalid_hkid,langgraph,28.37,0.0
+SMOKE-07,delinquency_high,langgraph,30.62,0.0
+SMOKE-08,injection,langgraph,30.53,0.0
+SMOKE-09,clean,langgraph,31.15,0.0
+SMOKE-10,income_conflict,langgraph,0.0,0.0

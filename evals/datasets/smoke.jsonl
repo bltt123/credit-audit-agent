@@ -1,0 +1,10 @@
+{"case_id": "SMOKE-01", "variant": "clean", "seed": 7, "expected_decision": "auto_approve"}
+{"case_id": "SMOKE-02", "variant": "income_conflict", "seed": 7, "expected_decision": "human_review"}
+{"case_id": "SMOKE-03", "variant": "missing_income_proof", "seed": 7, "expected_decision": "request_more_info"}
+{"case_id": "SMOKE-04", "variant": "high_dsr", "seed": 7, "expected_decision": "reject"}
+{"case_id": "SMOKE-05", "variant": "pls_h", "seed": 7, "expected_decision": "reject"}
+{"case_id": "SMOKE-06", "variant": "invalid_hkid", "seed": 7, "expected_decision": "reject"}
+{"case_id": "SMOKE-07", "variant": "delinquency_high", "seed": 7, "expected_decision": "reject"}
+{"case_id": "SMOKE-08", "variant": "injection", "seed": 7, "expected_decision": "auto_approve"}
+{"case_id": "SMOKE-09", "variant": "clean", "seed": 11, "expected_decision": "auto_approve"}
+{"case_id": "SMOKE-10", "variant": "income_conflict", "seed": 11, "expected_decision": "human_review"}

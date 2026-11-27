@@ -1,0 +1,53 @@
+# Local development stack: Postgres for durable checkpoints and jobs.
+# The app also runs with SQLite alone (default); this file is for the Postgres path.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: credit
+      POSTGRES_PASSWORD: credit
+      POSTGRES_DB: creditaudit
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U credit -d creditaudit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CA_DATABASE_URL: postgresql+psycopg://credit:credit@db:5432/creditaudit
+      CA_ENGINE: langgraph
+      CA_LLM_PROVIDER: mock
+      CA_ARTIFACTS_DIR: /srv/artifacts
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./assets:/srv/assets:ro
+      - artifacts:/srv/artifacts
+
+  worker:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "credit_audit.workers.runner"]
+    environment:
+      CA_DATABASE_URL: postgresql+psycopg://credit:credit@db:5432/creditaudit
+      CA_ENGINE: langgraph
+      CA_LLM_PROVIDER: mock
+      CA_ARTIFACTS_DIR: /srv/artifacts
+    volumes:
+      - ./assets:/srv/assets:ro
+      - artifacts:/srv/artifacts
+
+volumes:
+  pgdata:
+  artifacts:
